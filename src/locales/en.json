@@ -497,6 +497,9 @@
     "pendingEvacuations": "Pending field actions: {count}",
     "syncActions": "Synchronize field actions",
     "summary": "Tour summary",
+    "closureParticipants": "Participants",
+    "closureReason": "Closure notes or reason",
+    "closureAcknowledgedAlerts": "Acknowledged alerts at closure: {count}",
     "minutes": "Minutes",
     "plannedDistance": "Planned route distance",
     "checkpoints": "Checkpoints",
@@ -509,7 +512,7 @@
     "confirmOpenIncidents": "I confirm closure with the unresolved incidents shown in the log.",
     "confirmIncomplete": "I confirm closure with pending synchronization; the summary will indicate incomplete information.",
     "finish": "Finish expedition and record returns",
-    "summaryAfterFinish": "The consolidated summary becomes available when the assigned guide finishes the expedition.",
+    "summaryAfterFinish": "The summary becomes available after an authorized team member finishes the expedition.",
     "online": "Online",
     "offline": "Offline",
     "status": {
@@ -547,6 +550,10 @@
       "description": "Enter a description or evidence for this action.",
       "incidentExists": "An incident already exists for this alert.",
       "openIncidents": "Review and explicitly confirm closure with unresolved incidents.",
+      "closureAlerts": "Acknowledge or resolve active alerts before closing the expedition.",
+      "closureSession": "Refresh the expedition to use its current tracking session.",
+      "closureReason": "Record why you are closing with warnings.",
+      "closureConflict": "The expedition changed. Refresh it and retry closure.",
       "pendingSync": "Synchronize pending data or explicitly confirm an incomplete closure.",
       "returns": "Record the return condition of every assigned wearable.",
       "linkedIdentity": "This guide or tourist already has an account.",
@@ -726,6 +733,7 @@
       "recipientNotAllowed": "The recipient is not an authorized test address of the agency.",
       "notificationConflict": "The notification identifier was already used with another recipient.",
       "attemptInProgress": "Another attempt of this notification is in progress.",
+      "retryWindowExpired": "Check the prior delivery with the provider before sending again.",
       "notRetriable": "Only a pending notification can be retried."
     }
   },

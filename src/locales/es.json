@@ -497,6 +497,9 @@
     "pendingEvacuations": "Acciones de campo pendientes: {count}",
     "syncActions": "Sincronizar acciones de campo",
     "summary": "Resumen del tour",
+    "closureParticipants": "Participantes",
+    "closureReason": "Notas o motivo del cierre",
+    "closureAcknowledgedAlerts": "Alertas reconocidas al cierre: {count}",
     "minutes": "Minutos",
     "plannedDistance": "Distancia planificada de la ruta",
     "checkpoints": "Checkpoints",
@@ -509,7 +512,7 @@
     "confirmOpenIncidents": "Confirmo el cierre con los incidentes sin resolver que aparecen en el registro.",
     "confirmIncomplete": "Confirmo el cierre con sincronización pendiente; el resumen indicará información incompleta.",
     "finish": "Finalizar expedición y registrar devoluciones",
-    "summaryAfterFinish": "El resumen consolidado estará disponible cuando el guía asignado finalice la expedición.",
+    "summaryAfterFinish": "El resumen estará disponible cuando un miembro autorizado del equipo finalice la expedición.",
     "online": "Con conexión",
     "offline": "Sin conexión",
     "status": {
@@ -547,6 +550,10 @@
       "description": "Ingresa una descripción o evidencia para esta acción.",
       "incidentExists": "Ya existe un incidente para esta alerta.",
       "openIncidents": "Revisa y confirma explícitamente el cierre con incidentes sin resolver.",
+      "closureAlerts": "Reconoce o resuelve las alertas activas antes de cerrar la expedición.",
+      "closureSession": "Actualiza la expedición para usar su sesión de seguimiento vigente.",
+      "closureReason": "Registra el motivo del cierre con advertencias.",
+      "closureConflict": "La expedición cambió. Actualízala y vuelve a intentar el cierre.",
       "pendingSync": "Sincroniza los datos pendientes o confirma explícitamente un cierre incompleto.",
       "returns": "Registra la condición de devolución de cada wearable asignado.",
       "linkedIdentity": "Este guía o turista ya tiene una cuenta.",
@@ -726,6 +733,7 @@
       "recipientNotAllowed": "El destinatario no es una dirección de prueba autorizada de la agencia.",
       "notificationConflict": "El identificador de la notificación ya se usó con otro destinatario.",
       "attemptInProgress": "Hay otro intento de esta notificación en curso.",
+      "retryWindowExpired": "Verifica la entrega anterior con el proveedor antes de reenviar.",
       "notRetriable": "Solo se puede reintentar una notificación pendiente."
     }
   },
