@@ -22,7 +22,6 @@ async function submit() {
     });
     if (result) form.password = '';
 }
-function demo(role) { form.username = `${role}@vitaltrek.demo`; form.password = 'VitalTrek123!'; }
 </script>
 <template>
   <main class="vt-auth">
@@ -46,7 +45,6 @@ function demo(role) { form.username = `${role}@vitaltrek.demo`; form.password = 
         <button class="vt-button" :disabled="busy">{{ t(registering ? 'auth.register' : 'auth.signIn') }}</button>
       </form>
       <button class="vt-link" type="button" @click="registering = !registering; error = ''; message = ''">{{ t(registering ? 'auth.back' : 'auth.createAgency') }}</button>
-      <template v-if="!registering"><hr><p>{{ t('auth.tryDemo') }}</p><div class="vt-actions"><button v-for="role in ['admin', 'guide', 'tourist']" :key="role" class="vt-button secondary" @click="demo(role)">{{ t(`auth.${role}`) }}</button></div><small>{{ t('auth.demoPassword') }}: VitalTrek123!</small></template>
     </section>
   </main>
 </template>

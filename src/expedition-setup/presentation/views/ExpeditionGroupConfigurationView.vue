@@ -4,11 +4,16 @@ import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { ExpeditionGroup } from '../../domain/model/expedition-group.entity.js';
 import useExpeditionSetupStore from '../../application/expedition-setup.store.js';
+import useIamStore from '../../../iam/application/iam.store.js';
+import { hasAccount } from '../../../iam/application/guide-account-onboarding.js';
+import { useWorkflow } from '../../../shared/application/use-workflow.js';
 
 const route = useRoute();
 const router = useRouter();
 const { t } = useI18n();
 const store = useExpeditionSetupStore();
+const iam = useIamStore();
+const { busy: guideAccountsLoading, error: guideAccountsError, execute: loadGuideAccounts } = useWorkflow();
 
 const routeId = Number(route.params.routeId);
 
@@ -31,6 +36,7 @@ const guideAssignmentFieldGuideId = ref(null);
 const guideAssignmentFieldError = ref('');
 const guideAssignmentSubmissionError = ref('');
 const guideAssignmentConflict = ref(false);
+const assignableGuides = computed(() => store.fieldGuides.filter((guide) => hasAccount(guide, iam.users)));
 
 const selectedRoute = computed(() => (
     store.routes.find((currentRoute) => currentRoute.id === routeId)
@@ -117,15 +123,16 @@ function goBackToRoutes() {
 function getFieldGuideName(fieldGuideId) {
   return store.fieldGuides.find((fieldGuide) => (
       fieldGuide.id === fieldGuideId
-  ))?.name ?? '';
+  ))?.label ?? '';
 }
 
 function openGuideAssignment(expeditionGroup) {
   guideAssignmentGroupId.value = expeditionGroup.id;
-  guideAssignmentFieldGuideId.value = expeditionGroup.fieldGuideId;
+  guideAssignmentFieldGuideId.value = null;
   guideAssignmentFieldError.value = '';
   guideAssignmentSubmissionError.value = '';
   guideAssignmentConflict.value = false;
+  return loadGuideAccounts(() => iam.fetchUsers(), '');
 }
 
 function closeGuideAssignment() {
@@ -137,7 +144,9 @@ function submitGuideAssignment(confirmConflict = false) {
   guideAssignmentSubmissionError.value = '';
   store.clearErrors();
 
-  if (!guideAssignmentFieldGuideId.value) {
+  if (guideAccountsLoading.value || guideAccountsError.value) return;
+
+  if (!assignableGuides.value.some((guide) => guide.id === guideAssignmentFieldGuideId.value)) {
     guideAssignmentFieldError.value = 'validation.fieldGuideRequired';
     return;
   }
@@ -353,9 +362,11 @@ onMounted(() => {
                   </span>
 
                   <pv-button
-                      :label="t('expeditionGroups.assignFieldGuide')"
+                      v-if="expeditionGroup.status === 'scheduled'"
+                      :label="t(expeditionGroup.fieldGuideId ? 'expeditionGroups.changeFieldGuide' : 'expeditionGroups.assignFieldGuide')"
                       size="small"
                       outlined
+                      :disabled="guideAccountsLoading"
                       @click="openGuideAssignment(expeditionGroup)"
                   />
 
@@ -363,10 +374,16 @@ onMounted(() => {
               </div>
 
               <div
-                  v-if="guideAssignmentGroupId === expeditionGroup.id"
+                  v-if="guideAssignmentGroupId === expeditionGroup.id && expeditionGroup.status === 'scheduled'"
                   class="guide-assignment-panel"
               >
-                <div class="form-field">
+                <p v-if="guideAccountsLoading" role="status">{{ t('common.loading') }}</p>
+                <p v-else-if="guideAccountsError" class="request-error" role="alert">{{ t(guideAccountsError) }}</p>
+                <p v-else-if="!assignableGuides.length" role="status">
+                  {{ t('expeditionGroups.noGuidesWithAccount') }}
+                  <RouterLink to="/operations/accounts">{{ t('auth.accounts') }}</RouterLink>
+                </p>
+                <div v-else class="form-field">
                   <label :for="`field-guide-${expeditionGroup.id}`">
                     {{ t('expeditionGroups.fieldGuide') }}
                   </label>
@@ -374,11 +391,12 @@ onMounted(() => {
                   <pv-select
                       :id="`field-guide-${expeditionGroup.id}`"
                       v-model="guideAssignmentFieldGuideId"
-                      :options="store.fieldGuides"
-                      option-label="name"
+                      :options="assignableGuides"
+                      option-label="label"
                       option-value="id"
                       :placeholder="t('expeditionGroups.fieldGuidePlaceholder')"
                       :invalid="Boolean(guideAssignmentFieldError)"
+                      @update:model-value="guideAssignmentConflict = false"
                       fluid
                   />
 
@@ -408,6 +426,7 @@ onMounted(() => {
                       v-if="guideAssignmentConflict"
                       type="button"
                       :label="t('expeditionGroups.confirmAssignAnyway')"
+                      :disabled="guideAccountsLoading || Boolean(guideAccountsError) || !guideAssignmentFieldGuideId"
                       severity="warn"
                       @click="submitGuideAssignment(true)"
                   />
@@ -415,7 +434,8 @@ onMounted(() => {
                   <pv-button
                       v-else
                       type="button"
-                      :label="t('expeditionGroups.assignFieldGuide')"
+                      :label="t(expeditionGroup.fieldGuideId ? 'expeditionGroups.changeFieldGuide' : 'expeditionGroups.assignFieldGuide')"
+                      :disabled="guideAccountsLoading || Boolean(guideAccountsError) || !guideAssignmentFieldGuideId"
                       icon="pi pi-save"
                       @click="submitGuideAssignment(false)"
                   />

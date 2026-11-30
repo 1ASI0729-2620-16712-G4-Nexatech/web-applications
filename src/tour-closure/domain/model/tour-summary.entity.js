@@ -1,6 +1,6 @@
-/** Immutable snapshot; no private participant readings or contacts are included. */
+/** Closure snapshot returned by the server. */
 export class TourSummary {
     constructor(resource) {
-        Object.assign(this, resource, { checkpoints: resource.checkpoints ?? [] });
+        Object.assign(this, resource);
     }
 }

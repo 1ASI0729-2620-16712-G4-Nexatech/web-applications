@@ -61,11 +61,12 @@
     "distance": "Distance",
     "elevationGain": "Elevation gain",
     "estimatedDuration": "Estimated duration",
-    "addCheckpoints": "Add checkpoints to enable this route.",
+    "draftNeedsCheckpoint": "Draft: add at least one checkpoint, then enable the route from Configure checkpoints.",
+    "draftReadyToEnable": "Draft: it already has checkpoints. Enable it from Configure checkpoints.",
     "noRoutesFound": "No routes found",
     "noRoutesDescription": "Change the filters or register a new route.",
     "status": {
-      "draft": "Draft — Pending checkpoints",
+      "draft": "Draft",
       "enabled": "Enabled"
     },
     "difficulty": {
@@ -77,7 +78,7 @@
   },
   "routeForm": {
     "title": "New route",
-    "description": "Define geographic and operational data. The route remains in draft until checkpoints are configured.",
+    "description": "Define geographic and operational data. The route is saved as a draft; you enable it from its checkpoints once it has at least one.",
     "identityTitle": "Route identity",
     "identityDescription": "Use a clear, unique name for the expedition corridor.",
     "geographicTitle": "Geographic data",
@@ -91,7 +92,10 @@
     "difficultyPlaceholder": "Select difficulty",
     "distanceKm": "Distance (km)",
     "elevationGainMeters": "Elevation gain (m)",
-    "estimatedDurationHours": "Estimated duration (hours)"
+    "estimatedDuration": "Estimated duration",
+    "days": "Days",
+    "hours": "Hours (0–23)",
+    "durationTotal": "Total: {duration}"
   },
   "validation": {
     "routeNameRequired": "Route name is required.",
@@ -101,10 +105,11 @@
     "elevationInvalid": "Elevation gain must be zero or greater.",
     "difficultyRequired": "Difficulty is required.",
     "durationInvalid": "Estimated duration must be greater than zero.",
+    "durationPartsInvalid": "Enter whole days and whole hours from 0 to 23.",
     "checkpointLocationRequired": "Checkpoint location is required.",
     "checkpointOrderInvalid": "Sequence order must be greater than zero.",
-    "minimumTimeInvalid": "Minimum expected time must be zero or greater.",
     "maximumTimeInvalid": "Maximum expected time must be greater than minimum expected time.",
+    "timePartsInvalid": "Enter whole hours and whole minutes from 0 to 59.",
     "expeditionGroupNameRequired": "Group name is required.",
     "expeditionGroupDepartureDateRequired": "Departure date is required.",
     "expeditionGroupCapacityInvalid": "Maximum capacity must be greater than zero.",
@@ -133,7 +138,8 @@
     "groupProgressFetchFailed": "Progress data could not be loaded.",
     "earlyWarningAlertsFetchFailed": "Early warning alerts could not be loaded.",
     "earlyWarningAlertActionFailed": "The early warning alert could not be updated.",
-    "earlyWarningAlertNotActionable": "This alert is already closed and no longer accepts actions."
+    "earlyWarningAlertNotActionable": "This alert is already closed and no longer accepts actions.",
+    "safetyEvaluationUnavailable": "The session is no longer active or is already being evaluated. Refresh and try again."
   },
   "checkpoints": {
     "title": "Checkpoints",
@@ -150,14 +156,33 @@
     "routePending": "This route requires at least one checkpoint before it can be enabled.",
     "enableRoute": "Enable route",
     "routeReady": "Checkpoint requirement complete. You can enable this route.",
-    "routeEnabled": "Route enabled for tour planning."
+    "routeEnabled": "Route enabled for tour planning.",
+    "readiness": {
+      "title": "Route readiness",
+      "enableTitle": "To enable the route",
+      "enableNote": "Enabling lets you create expedition groups on this route. Saving the route never enables it.",
+      "startTitle": "To start an expedition",
+      "startNote": "An expedition on this route cannot start until all of these are met.",
+      "met": "Met",
+      "notMet": "Pending",
+      "checkpoint": "At least one checkpoint",
+      "enabled": "Route enabled",
+      "twoCheckpoints": "At least two checkpoints",
+      "timeWindows": "An expected time window on every segment",
+      "missingWindows": "pending segments: {count}",
+      "protocol": "Active safety protocol with instructions (set in the expedition preparation)",
+      "participants": "Every participant prepared, with consent and an assigned wearable (set in each group's preparation)"
+    }
   },
   "expectedTimeWindows": {
     "title": "Expected time windows",
     "description": "Configure the expected duration range for each checkpoint segment.",
     "segment": "Segment",
-    "minimumMinutes": "Minimum time (minutes)",
-    "maximumMinutes": "Maximum time (minutes)",
+    "minimumTime": "Minimum time",
+    "maximumTime": "Maximum time",
+    "hours": "Hours",
+    "minutes": "Minutes (0–59)",
+    "preview": "Expected window: {window}",
     "save": "Save window",
     "configured": "Configured",
     "pending": "Pending configuration",
@@ -182,6 +207,8 @@
     "fieldGuidePlaceholder": "Select a field guide",
     "noFieldGuideAssigned": "No field guide assigned",
     "assignFieldGuide": "Assign field guide",
+    "changeFieldGuide": "Change guide",
+    "noGuidesWithAccount": "No guides have a linked account. Create or link an account in",
     "fieldGuideDateConflictWarning": "This field guide already has another group departing on the same date.",
     "confirmAssignAnyway": "Assign anyway",
     "viewManifest": "View manifest"
@@ -197,13 +224,21 @@
     "registeredCount": "{count} / {capacity} registered participants",
     "noEntries": "No participants registered",
     "noEntriesDescription": "Register the first participant for this expedition group.",
-    "capacityReached": "This group has reached its maximum capacity."
+    "capacityReached": "This group has reached its maximum capacity.",
+    "preparationReady": "Preparation complete",
+    "preparationPending": "Preparation pending",
+    "emergencyContact": "Emergency contact",
+    "noEmergencyContact": "No emergency contact registered yet.",
+    "showHealthInformation": "Show confidential health information",
+    "hideHealthInformation": "Hide health information",
+    "confidential": "Confidential:",
+    "noHealthInformation": "No health information shared."
   },
   "groupProgress": {
     "title": "Group progress tracking",
-    "description": "Monitor the estimated progress of active expedition groups.",
+    "description": "View recorded expedition progress and the last synchronization.",
     "lastConfirmedCheckpoint": "Last confirmed checkpoint",
-    "currentSegment": "Current segment",
+    "nextCheckpoint": "Next checkpoint",
     "estimatedProgress": "Estimated progress",
     "synchronizedAt": "Last synchronized",
     "status": {
@@ -215,7 +250,20 @@
       "medium": "Medium risk",
       "high": "High risk"
     },
-    "staleWarning": "No recent synchronization. Progress shown is an estimate.",
+    "staleWarning": "At least 30 minutes have passed since the last synchronization.",
+    "confirmedCheckpoints": "Confirmed checkpoints",
+    "confirmed": "Confirmed",
+    "noSynchronization": "No synchronization yet",
+    "cachedProgress": "Showing the latest available data while offline.",
+    "unavailable": "Tracking could not be loaded. Refresh to try again.",
+    "waitingProgress": "Session active. Refresh to view progress.",
+    "capturedAt": "Captured at",
+    "noReadings": "No readings are available yet.",
+    "latestReadings": "Latest readings per participant",
+    "ownReadings": "My latest readings",
+    "position": "Position",
+    "altitude": "Altitude",
+    "simulated": "simulated",
     "tourNotActive": "Tracking is enabled once this group starts its tour.",
     "noGroups": "No expedition groups found"
   },
@@ -247,7 +295,8 @@
     "type": {
       "delay": "Segment delay",
       "vital-sign-anomaly": "Vital sign anomaly",
-      "route-deviation": "Route deviation"
+      "route-deviation": "Route deviation",
+      "other": "Other risk condition"
     },
     "priority": {
       "low": "Low priority",
@@ -260,7 +309,36 @@
       "acknowledged": "Acknowledged",
       "resolved": "Resolved",
       "dismissed": "Dismissed"
-    }
+    },
+    "refresh": "Refresh",
+    "raisedAt": "Raised {time} · {age}",
+    "capturedAt": "Observation time",
+    "simulatedNotice": "Simulated data · demonstration rule",
+    "groupRisk": "Group risk",
+    "participant": "Participant {id}",
+    "rule": {
+      "manual": "Reported manually",
+      "heart_rate_outside_baseline": "Heart rate outside the participant's baseline",
+      "simulated_route_deviation": "Distance from the route above the allowed corridor",
+      "checkpoint_delay": "Segment time above its maximum window"
+    },
+    "metric": {
+      "heart-rate": "Heart rate",
+      "route-position": "Distance from the route",
+      "elapsed-time": "Segment time"
+    },
+    "audit": {
+      "acknowledged": "Acknowledged by {user} · {time}",
+      "resolved": "Resolved by {user} · {time}",
+      "dismissed": "Dismissed by {user} · {time}",
+      "you": "you",
+      "user": "user {id}",
+      "unknownUser": "an unrecorded user"
+    },
+    "sessionTitle": "Safety alerts of this session",
+    "evaluateNow": "Evaluate delays now",
+    "noSession": "Alerts appear here once the tracking session starts.",
+    "noSessionAlerts": "No alerts have been raised for this session."
   },
   "operationsDashboard": {
     "eyebrow": "Operations overview",
@@ -270,7 +348,7 @@
       "routes": "Registered routes",
       "routesHint": "{enabled} enabled of {total}",
       "groups": "Expedition groups",
-      "delayedGroups": "Delayed groups",
+      "activeGroups": "Active groups",
       "activeAlerts": "Active alerts"
     },
     "shortcuts": {
@@ -341,11 +419,16 @@
     "preparation": "Preparation",
     "tracking": "Field tracking",
     "sync": "Checkpoint synchronization",
+    "syncBeforeStart": "Synchronization becomes available once the expedition starts. The assigned guide can send the records after logging arrival at a checkpoint.",
     "incidents": "Incidents",
     "closure": "Tour closure",
     "preparationDescription": "Assign devices. Each tourist confirms their emergency contact, consent and activation from their own account.",
     "manifest": "Tourist manifest",
     "wearable": "Wearable device",
+    "registerWearable": "Register wearable",
+    "wearableCode": "Wearable code",
+    "wearableRegistered": "Wearable registered. You can now select it for assignment.",
+    "noAvailableWearables": "There are no wearables available to assign.",
     "consent": "Consent",
     "activation": "Activation",
     "actions": "Actions",
@@ -354,6 +437,7 @@
     "ready": "Ready",
     "assign": "Assign",
     "start": "Start expedition",
+    "trackingStarted": "Expedition started.",
     "routeContent": "Route and safety information",
     "notes": "Route notes",
     "protocol": "Safety protocol",
@@ -420,6 +504,9 @@
     "pendingEvacuations": "Pending field actions: {count}",
     "syncActions": "Synchronize field actions",
     "summary": "Tour summary",
+    "closureParticipants": "Participants",
+    "closureReason": "Closure notes or reason",
+    "closureAcknowledgedAlerts": "Acknowledged alerts at closure: {count}",
     "minutes": "Minutes",
     "plannedDistance": "Planned route distance",
     "checkpoints": "Checkpoints",
@@ -432,7 +519,7 @@
     "confirmOpenIncidents": "I confirm closure with the unresolved incidents shown in the log.",
     "confirmIncomplete": "I confirm closure with pending synchronization; the summary will indicate incomplete information.",
     "finish": "Finish expedition and record returns",
-    "summaryAfterFinish": "The consolidated summary becomes available when the assigned guide finishes the expedition.",
+    "summaryAfterFinish": "The summary becomes available after an authorized team member finishes the expedition.",
     "online": "Online",
     "offline": "Offline",
     "status": {
@@ -464,11 +551,16 @@
       "checkpoint": "Select a valid Bluetooth checkpoint on this route.",
       "emptyQueue": "There are no local records pending synchronization.",
       "checkpointArrival": "Record arrival at this checkpoint before synchronizing.",
+      "syncUnavailable": "Synchronization is unavailable. Pending records remain saved on this device.",
       "syncFailed": "The batch could not be completed. Records remain queued for retry.",
       "transition": "This state change is not allowed. Refresh the expedition.",
       "description": "Enter a description or evidence for this action.",
       "incidentExists": "An incident already exists for this alert.",
       "openIncidents": "Review and explicitly confirm closure with unresolved incidents.",
+      "closureAlerts": "Acknowledge or resolve active alerts before closing the expedition.",
+      "closureSession": "Refresh the expedition to use its current tracking session.",
+      "closureReason": "Record why you are closing with warnings.",
+      "closureConflict": "The expedition changed. Refresh it and retry closure.",
       "pendingSync": "Synchronize pending data or explicitly confirm an incomplete closure.",
       "returns": "Record the return condition of every assigned wearable.",
       "linkedIdentity": "This guide or tourist already has an account.",
@@ -476,11 +568,52 @@
       "checkpointConfiguration": "Enter valid coordinates, positive order and a unique Bluetooth identifier.",
       "conflict": "The operation conflicts with existing data. Review the values entered.",
       "sessionExpired": "Your session has expired. Sign in again.",
-      "notFound": "The requested resource was not found."
+      "notFound": "The requested resource was not found.",
+      "syncRetry": "The server did not confirm the batch. Records remain on this device and the same batch will be resent.",
+      "syncUnconfirmed": "The server response did not confirm the records. They remain on this device; retry to recover the result.",
+      "syncInProgress": "This batch is already being sent.",
+      "syncRecordConflict": "A record identifier was already used with different data. Nothing from this batch was saved.",
+      "syncBatchConflict": "The batch identifier was already used with different content. Nothing was saved; synchronize again to send a new batch."
     },
     "bluetoothId": "Unique Bluetooth identifier",
     "nextSprint": "Available in the next sprint",
-    "nextSprintDescription": "This feature will be integrated with the VitalTrek RESTful API in an upcoming sprint. In this version, the Web Applications consume the API for authentication, account management and expedition setup."
+    "nextSprintDescription": "This feature will be integrated with the VitalTrek RESTful API in an upcoming sprint. In this version, the Web Applications consume the API for authentication, account management and expedition setup.",
+    "syncPending": "Records ready to send from this device: {count}",
+    "syncLastReception": "Last batch confirmed by the server: {time}",
+    "syncNoReception": "No batch from this device has been confirmed by the server yet.",
+    "syncLegacy": "{count} records saved by an earlier version have no tracking session and cannot be sent. They remain on this device.",
+    "syncPendingBatch": "A batch of {count} records synchronized at {checkpoint} is waiting for confirmation (attempts: {attempts}). Retrying resends the same batch.",
+    "syncRetry": "Retry pending batch",
+    "syncRejected": "Rejected records",
+    "syncRejectedHelp": "These records were not saved by the server. They stay on this device with their reason; capture a corrected record or discard them.",
+    "discard": "Discard",
+    "rejected": "Rejected",
+    "evaluationStatus": "Evaluation",
+    "capturedAt": "Captured at",
+    "kind": "Type",
+    "reason": "Reason",
+    "refreshBatch": "Check result",
+    "kinds": {
+      "telemetry": "Reading",
+      "check-in": "Checkpoint passage"
+    },
+    "evaluation": {
+      "pending": "Pending evaluation",
+      "evaluated": "Evaluated"
+    },
+    "syncCodes": {
+      "Telemetry_InvalidRecordedAt": "Capture time outside the tracking session.",
+      "Telemetry_InvalidCoordinates": "Invalid coordinates or altitude.",
+      "Telemetry_InvalidHeartRate": "Heart rate outside the accepted input range.",
+      "Telemetry_InvalidBattery": "Battery level must be between 0 and 100.",
+      "Telemetry_InvalidDeviation": "Simulated deviation cannot be negative.",
+      "Telemetry_InvalidData": "Invalid reading.",
+      "Telemetry_WearableNotAssigned": "The wearable is not assigned to a participant of this group.",
+      "Telemetry_ConsentRequired": "The participant has no active monitoring consent.",
+      "Passage_CheckpointNotInRoute": "The checkpoint does not belong to this route.",
+      "Passage_InvalidPassedAt": "Passage time outside the tracking session.",
+      "Passage_OutOfSequence": "The previous checkpoint has not been passed before."
+    }
   },
   "tourist": {
     "title": "Your adventure",
@@ -498,5 +631,147 @@
     "activate": "Activate my assigned wearable",
     "waitWearable": "Your guide must assign a wearable before you can activate it.",
     "environment": "Offline route information"
+  },
+  "duration": {
+    "days": "{count} d",
+    "hours": "{count} h",
+    "minutes": "{count} min"
+  },
+  "incidents": {
+    "sessionRequired": "Incidents belong to a tracking session. Start the expedition to report and manage incidents.",
+    "linkableAlerts": "Alerts that can originate an incident",
+    "noLinkableAlerts": "No open alert of this session is waiting for an incident.",
+    "reportFromAlert": "Report incident from this alert",
+    "report": "Report incident",
+    "type": "Incident type",
+    "types": {
+      "medical": "Medical",
+      "accident": "Accident",
+      "missing": "Missing participant",
+      "environmental": "Environmental hazard"
+    },
+    "descriptionHint": "Describe what happened. Do not include health details of other participants.",
+    "linkedAlert": "Linked alert: {type}",
+    "manualReport": "Manual report, without an alert.",
+    "reportRequiresActiveSession": "Incidents can only be reported while the tracking session is active.",
+    "status": {
+      "reported": "Reported",
+      "confirmed": "Confirmed in the field",
+      "dismissed": "Dismissed",
+      "emergency_declared": "Emergency declared",
+      "resolved": "Resolved",
+      "closed": "Closed"
+    },
+    "fromAlert": "Originated by an early warning alert",
+    "manualOrigin": "Manual report",
+    "reportedAt": "Reported",
+    "actions": {
+      "confirm": "Confirm in the field",
+      "dismiss": "Dismiss as false report",
+      "declareEmergency": "Declare emergency",
+      "resolve": "Resolve",
+      "close": "Close incident",
+      "confirmAgain": "Press again to confirm: {action}"
+    },
+    "confirmations": {
+      "dismiss": "Dismissing is final: the incident will admit no further changes.",
+      "declareEmergency": "Declaring the emergency enables evacuation actions and external communications.",
+      "close": "Closing is final: the incident will admit no further changes."
+    },
+    "waitingAdministrator": "Waiting for an operations administrator.",
+    "waitingGuide": "Waiting for the field verification of the assigned guide.",
+    "onlyAdministratorDeclares": "Only an operations administrator can declare the emergency.",
+    "history": "History",
+    "byYou": "By you",
+    "byUser": "By user #{id}",
+    "evacuation": "Evacuation actions",
+    "actionStatus": "Step status",
+    "evacuationStatus": {
+      "in_progress": "In progress",
+      "completed": "Completed",
+      "aborted": "Aborted"
+    },
+    "offlineHint": "Without connection the action stays queued on this device with its capture time and is sent later without duplicates.",
+    "capturedAt": "Captured",
+    "receivedAt": "Received",
+    "rejected": "Rejected",
+    "queued": "Queued on this device",
+    "discard": "Discard",
+    "communications": "External communications",
+    "testRecipientsOnly": "Notifications are sent to recipients authorized by the agency. The email does not include health or contact information.",
+    "recipientEmail": "Recipient e-mail",
+    "requestNotification": "Request notification",
+    "unansweredRequest": "The request to {recipient} got no answer. Retry it with the same identity.",
+    "notificationStatus": {
+      "pending": "Pending",
+      "accepted": "Accepted by the provider, delivery not confirmed",
+      "delivered": "Delivered",
+      "failed": "Failed"
+    },
+    "attempts": "Attempts: {count}",
+    "checkDelivery": "Check delivery",
+    "legacyQueue": "{count} actions saved by the previous simulated version stay on this device; they cannot be sent to the API.",
+    "messages": {
+      "reported": "Incident reported.",
+      "updated": "Incident updated.",
+      "actionRecorded": "Evacuation action recorded.",
+      "actionQueued": "No connection: the action was queued on this device.",
+      "notificationRequested": "Notification request saved. Check its status below.",
+      "synchronized": "Queued actions synchronized."
+    },
+    "errors": {
+      "invalidData": "The incident data is invalid.",
+      "sessionNotFound": "The tracking session is not available for your groups.",
+      "sessionRequired": "Start the tracking session before reporting incidents.",
+      "alertNotFound": "The alert does not exist in your agency.",
+      "alertOutsideSession": "The alert belongs to another tracking session or group.",
+      "alertDismissed": "A dismissed alert cannot originate an incident.",
+      "alertAlreadyLinked": "An incident was already reported from this alert.",
+      "transitionForbidden": "Your role cannot perform this action on the incident.",
+      "notFound": "The incident is not available for your groups.",
+      "invalidTransition": "The incident cannot change to that state from its current state.",
+      "evacuationInvalid": "The evacuation action is invalid. Check the capture time and the description.",
+      "evacuationForbidden": "Only the assigned guide records evacuation actions during a declared emergency.",
+      "evacuationRequiresEmergency": "The action was captured outside the declared emergency of the incident.",
+      "evacuationConflict": "The action identifier was already used with different content.",
+      "notificationInvalid": "Enter a single valid e-mail address.",
+      "notificationForbidden": "Only an operations administrator requests external communications.",
+      "notificationRequiresEmergency": "External communications require a declared emergency.",
+      "recipientNotAllowed": "The recipient is not an authorized test address of the agency.",
+      "notificationConflict": "The notification identifier was already used with another recipient.",
+      "attemptInProgress": "Another attempt of this notification is in progress.",
+      "retryWindowExpired": "Check the prior delivery with the provider before sending again.",
+      "notRetriable": "Only a pending notification can be retried."
+    }
+  },
+  "healthInformation": {
+    "title": "Health information (optional)",
+    "privacy": "Only you, the guide assigned to your group and the agency administrators can read it. It is never included in summaries or e-mails and is not stored on this device.",
+    "label": "Allergies, conditions or medication the team should know",
+    "placeholder": "For example: allergic to penicillin",
+    "remaining": "{count} characters left",
+    "updatedAt": "Last saved: {date}",
+    "clear": "Delete my health information",
+    "saved": "Health information saved.",
+    "cleared": "Health information deleted.",
+    "tooLong": "The health information cannot exceed 500 characters."
+  },
+  "guideAccounts": {
+    "step1": "1. Guide profile",
+    "step1Description": "Register the operational profile first. Then create its account with the profile already selected.",
+    "code": "Operational code (optional)",
+    "codePlaceholder": "GU-004",
+    "codeHint": "Tells apart guides with the same name. When empty, the next code of the agency is assigned.",
+    "saveProfile": "Save profile and continue",
+    "withoutAccount": "Profiles without an account",
+    "createAccountFor": "Create account",
+    "step2": "2. Account",
+    "pendingProfile": "Profile {name} ({code}) is saved. Create its account; if it fails, correct the data and retry without registering the guide again.",
+    "linked": "account linked",
+    "linkingTo": "The account will be linked to {label}.",
+    "retryAccount": "Create account for the saved profile",
+    "profileSaved": "Guide profile saved. Now create the account.",
+    "accountCreated": "Account created and linked.",
+    "invalidCode": "The operational code must have 2 to 20 letters, digits or hyphens."
   }
 }
