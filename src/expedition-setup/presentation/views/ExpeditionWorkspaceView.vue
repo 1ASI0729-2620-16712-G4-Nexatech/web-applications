@@ -47,9 +47,7 @@ const key = `vitaltrek-workspace-${iam.user.id}-${id}`;
 async function refresh() {
     setup.clearErrors();
     safety.clearErrors();
-    const simulatedLoad = simulatedOperationsEnabled
-        ? Promise.allSettled([sync.load(), closure.load()])
-        : null;
+    const simulatedLoad = simulatedOperationsEnabled ? Promise.allSettled([sync.load()]) : null;
     await Promise.all([
         setup.fetchRoutes(), setup.fetchExpeditionGroups(), setup.fetchManifestEntries(),
         setup.fetchCheckpoints(), setup.fetchExpectedTimeWindows(), prep.load(),
@@ -60,6 +58,7 @@ async function refresh() {
     if (trackingSession.value?.sessionId) await safety.fetchAlertsForSession(trackingSession.value.sessionId);
     // Incident Response reads the RESTful API; tourists have no incident access and receive an empty list.
     if (hasTracking.value) await incidents.load(group.value, trackingSession.value?.sessionId ?? null);
+    if (hasTracking.value) await closure.load(group.value);
     await simulatedLoad;
     offline.value = false;
     writeLocal(key, { savedAt: new Date().toISOString(), group: group.value, route: routeEntity.value, members: members.value, checkpoints: checkpoints.value, windows: setup.getExpectedTimeWindowsByRouteId(group.value.routeId), preparations: prep.preparations.filter((p) => p.expeditionGroupId === id), notes: notes.value, protocol: protocol.value, incidents: incidents.incidents.filter((i) => i.expeditionGroupId === id), summaries: closure.summaries.filter((s) => s.expeditionGroupId === id) });
@@ -72,7 +71,7 @@ async function load() {
             setup.expeditionGroups = [cached.group]; setup.routes = [cached.route]; setup.manifestEntries = cached.members; setup.checkpoints = cached.checkpoints; setup.expectedTimeWindows = cached.windows;
             prep.preparations = cached.preparations.map((p) => new ParticipantPreparation(p)); prep.notes = cached.notes; prep.protocols = cached.protocol ? [cached.protocol] : [];
             tracking.restoreGroupProgress(cached.group);
-            incidents.restore(cached.incidents); closure.summaries = cached.summaries;
+            incidents.restore(cached.incidents); closure.restore(cached.summaries);
             offline.value = true; error.value = ''; setup.clearErrors(); safety.clearErrors();
         }
     }
@@ -84,7 +83,7 @@ async function showTracking() {
 
 provide('expedition-workspace', {
     setup, prep, execution, tracking, sync, safety, incidents, closure, iam, group, routeEntity,
-    members, checkpoints, segments, protocol, notes, refresh, showTracking,
+    members, checkpoints, segments, protocol, notes, trackingSession, offline, refresh, showTracking,
 });
 onMounted(load);
 </script>
@@ -104,9 +103,9 @@ onMounted(load);
       </template>
       <SyncPanel v-else-if="tab === 'sync' && hasTracking" />
       <IncidentPanel v-else-if="tab === 'incidents'" />
+      <ClosurePanel v-else-if="tab === 'closure'" />
       <NextSprintNotice v-else-if="!simulatedOperationsEnabled" />
-      <SyncPanel v-else-if="tab === 'sync'" />
-      <ClosurePanel v-else />
+      <SyncPanel v-else />
     </template>
   </section>
 </template>

@@ -16,7 +16,6 @@ import TrackingProgressSummary from '../components/TrackingProgressSummary.vue';
 import TrackingReadings from '../components/TrackingReadings.vue';
 import TourSummary from '../../../tour-closure/presentation/components/TourSummary.vue';
 import ParticipantHealthForm from '../../../expedition-setup/presentation/components/ParticipantHealthForm.vue';
-import { simulatedOperationsEnabled } from '../../../shared/infrastructure/simulated-operations.js';
 
 const iam = useIamStore(), setup = useSetupStore(), prep = usePreparationStore(), tracking = useFieldTrackingStore(), closure = useClosureStore(), { t } = useI18n();
 const { busy, error, message, execute } = useWorkflow();
@@ -40,20 +39,22 @@ watch([selectedId, participant], () => {
     const current = participant.value;
     Object.assign(form, { name: current?.emergencyContact?.name ?? '', phone: current?.emergencyContact?.phone ?? '', relationship: current?.emergencyContact?.relationship ?? '', consent: current?.consent ?? false, activated: current?.activated ?? false });
 });
-function loadProgress() {
+async function loadExpedition() {
     const selected = group.value;
     if (selected && ['active', 'finished'].includes(selected.status)) {
         if (cached.value || !online.value) return tracking.restoreGroupProgress(selected);
-        return tracking.fetchGroupProgress(selected);
+        await Promise.all([
+            tracking.fetchGroupProgress(selected),
+            closure.load(selected, member.value ? [member.value] : []),
+        ]);
     }
 }
 
-watch(selectedId, () => { if (!busy.value) void loadProgress(); });
+watch(selectedId, () => { if (!busy.value) void execute(loadExpedition, ''); });
 
 async function load() {
     setup.clearErrors();
     const result = await execute(async () => {
-        if (simulatedOperationsEnabled) void closure.load().catch(() => {});
         await Promise.all([
             setup.fetchRoutes(), setup.fetchExpeditionGroups(), setup.fetchManifestEntries(),
             setup.fetchCheckpoints(), prep.load(),
@@ -61,15 +62,15 @@ async function load() {
         requireCondition(!setup.errors.length, 'workflow.errors.requestFailed');
         cached.value = false;
         if (!groups.value.some((g) => g.id === selectedId.value)) selectedId.value = groups.value[0]?.id ?? null;
-        await loadProgress();
+        await loadExpedition();
     }, '');
     if (!result && !['workflow.errors.forbidden', 'workflow.errors.sessionExpired'].includes(error.value)) {
         const snapshot = readLocal(cacheKey, null);
         if (snapshot && snapshot.userId === iam.user.id && snapshot.agencyId === iam.user.agencyId) {
             setup.expeditionGroups = snapshot.groups; setup.routes = snapshot.routes; setup.manifestEntries = snapshot.members; setup.checkpoints = snapshot.checkpoints;
-            prep.preparations = snapshot.preparations.map((p) => new ParticipantPreparation(p)); prep.notes = snapshot.notes; closure.summaries = snapshot.summaries;
+            prep.preparations = snapshot.preparations.map((p) => new ParticipantPreparation(p)); prep.notes = snapshot.notes; closure.restore(snapshot.summaries);
             selectedId.value = groups.value[0]?.id ?? null; cached.value = true; downloadedAt.value = snapshot.savedAt; error.value = ''; setup.clearErrors();
-            await loadProgress();
+            await loadExpedition();
         }
     }
 }
@@ -107,7 +108,7 @@ onUnmounted(() => { window.removeEventListener('online', updateConnection); wind
           <TrackingReadings :readings="ownReadings" :members="member ? [member] : []" />
         </template>
       </section>
-      <TourSummary v-if="summary" :summary="summary" />
+      <TourSummary v-if="summary" :summary="summary" :group="group" :route="route" :checkpoints="checkpoints" />
       <p v-else class="vt-notice">{{ t('workflow.summaryAfterFinish') }}</p>
     </template>
   </section>

@@ -140,6 +140,7 @@ const ERROR_KEYS = Object.freeze({
     'IncidentNotification.IdentityConflict': 'incidents.errors.notificationConflict',
     'IncidentNotification.AttemptInProgress': 'incidents.errors.attemptInProgress',
     'IncidentNotification.NotRetriable': 'incidents.errors.notRetriable',
+    'IncidentNotification.RetryWindowExpired': 'incidents.errors.retryWindowExpired',
 });
 
 export const IncidentErrorKeys = ERROR_KEYS;
