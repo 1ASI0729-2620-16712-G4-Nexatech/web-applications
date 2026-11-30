@@ -76,6 +76,17 @@ export default defineStore('preparation', () => {
             await load();
         });
     }
+    function registerWearable(code) {
+        return state.run(async () => {
+            requireCondition(useIamStore().isAdmin, 'workflow.errors.forbidden');
+            const trimmedCode = code.trim();
+            requireCondition(trimmedCode && trimmedCode.length <= 40);
+            const { data: device } = await api.wearables.create({ code: trimmedCode });
+            wearables.value = [...wearables.value.filter((item) => item.id !== device.id), device];
+            return device;
+        });
+    }
+
     /** Registers a guide profile; the API assigns the next operational code when none is given. */
     async function createGuide(name, code = '') {
         requireCondition(useIamStore().isAdmin, 'workflow.errors.forbidden');
@@ -85,5 +96,5 @@ export default defineStore('preparation', () => {
         const response = await api.guides.create({ name: name.trim(), ...(operationalCode ? { code: operationalCode } : {}) });
         return FieldGuideAssembler.toEntityFromResource(response.data);
     }
-    return { preparations, wearables, notes, protocols, forMember, load, saveParticipant, saveHealthInformation, saveRouteContent, createGuide, pending: state.pending, error: state.error };
+    return { preparations, wearables, notes, protocols, forMember, load, saveParticipant, saveHealthInformation, saveRouteContent, registerWearable, createGuide, pending: state.pending, error: state.error };
 });

@@ -23,7 +23,6 @@ import { readLocal, writeLocal } from '../../../shared/infrastructure/offline-st
 import { requireCondition } from '../../../shared/domain/application-error.js';
 import { canAccessGroup } from '../../../iam/domain/user.entity.js';
 import WorkflowFeedback from '../../../shared/presentation/components/WorkflowFeedback.vue';
-import NextSprintNotice from '../../../shared/presentation/components/NextSprintNotice.vue';
 import { simulatedOperationsEnabled } from '../../../shared/infrastructure/simulated-operations.js';
 
 const setup = useSetupStore(), prep = usePreparationStore(), execution = useExecutionStore(), sync = useSyncStore(), safety = useSafetyStore(), incidents = useIncidentStore(), closure = useClosureStore(), iam = useIamStore();
@@ -101,11 +100,13 @@ onMounted(load);
         <GroupAlertsPanel :group="group" :members="members" :session-id="trackingSession?.sessionId ?? null"
                           :session-active="trackingSession?.status === 'active'" />
       </template>
-      <SyncPanel v-else-if="tab === 'sync' && hasTracking" />
+      <SyncPanel v-else-if="tab === 'sync' && (hasTracking || simulatedOperationsEnabled)" />
+      <section v-else-if="tab === 'sync'" class="vt-panel">
+        <h2>{{ t('workflow.sync') }}</h2>
+        <p>{{ t('workflow.syncBeforeStart') }}</p>
+      </section>
       <IncidentPanel v-else-if="tab === 'incidents'" />
       <ClosurePanel v-else-if="tab === 'closure'" />
-      <NextSprintNotice v-else-if="!simulatedOperationsEnabled" />
-      <SyncPanel v-else />
     </template>
   </section>
 </template>
